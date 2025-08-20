@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Employee List - Employee Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-users"></i> Employee Management System</h1>
+    <a href="{{ url_for('add_employee') }}" class="btn btn-primary">
+        <i class="fas fa-user-plus"></i> Add New Employee
+    </a>
+</div>
+
+{% if employees %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list"></i> Employee List 
+                        <span class="badge bg-secondary">{{ employees|length }} employees</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Salary</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for employee in employees %}
+                                <tr>
+                                    <td>{{ employee.id }}</td>
+                                    <td>
+                                        <i class="fas fa-user"></i> {{ employee.name }}
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-envelope"></i> {{ employee.email }}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ employee.role }}</span>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-dollar-sign"></i> {{ "{:,.2f}".format(employee.salary) }}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('edit_employee', id=employee.id) }}" 
+                                           class="btn btn-sm btn-warning btn-action">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                        <a href="{{ url_for('delete_employee', id=employee.id) }}" 
+                                           class="btn btn-sm btn-danger"
+                                           onclick="return confirm('Are you sure you want to delete this employee?')">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Testing Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-code"></i> API Testing
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Test the REST API endpoints:</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Available Endpoints:</h6>
+                            <ul class="list-group">
+                                <li class="list-group-item">
+                                    <code>GET /api/employees</code> - Get all employees
+                                </li>
+                                <li class="list-group-item">
+                                    <code>GET /api/employees/{id}</code> - Get specific employee
+                                </li>
+                                <li class="list-group-item">
+                                    <code>POST /api/employees</code> - Create new employee
+                                </li>
+                                <li class="list-group-item">
+                                    <code>PUT /api/employees/{id}</code> - Update employee
+                                </li>
+                                <li class="list-group-item">
+                                    <code>DELETE /api/employees/{id}</code> - Delete employee
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Test API:</h6>
+                            <button class="btn btn-outline-primary btn-sm" onclick="testAPI()">
+                                <i class="fas fa-play"></i> Test GET /api/employees
+                            </button>
+                            <div id="api-result" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h3 class="card-title">No Employees Found</h3>
+                    <p class="card-text">There are no employees in the system yet.</p>
+                    <a href="{{ url_for('add_employee') }}" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Add Your First Employee
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function testAPI() {
+    fetch('/api/employees')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('api-result').innerHTML = 
+                '<pre class="bg-light p-2 rounded"><code>' + 
+                JSON.stringify(data, null, 2) + 
+                '</code></pre>';
+        })
+        .catch(error => {
+            document.getElementById('api-result').innerHTML = 
+                '<div class="alert alert-danger">Error: ' + error + '</div>';
+        });
+}
+</script>
+{% endblock %}
